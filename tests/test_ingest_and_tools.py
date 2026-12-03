@@ -107,3 +107,60 @@ def test_has_real_api_key_ignores_placeholder_values(monkeypatch: pytest.MonkeyP
     monkeypatch.setenv("TEST_KEY_REAL", "AIzaSyD-RealKeyValue123456789")
     assert has_real_api_key("TEST_KEY_REAL") is True
 
+
+def test_read_bounded_excerpt_blocks_path_traversal_cleanly() -> None:
+    res = read_bounded_excerpt(SAMPLE_REPO, "../../outside.txt")
+    assert res["ok"] is False
+    assert "escapes workspace root" in res["error"]
+
+
+def test_workflow_rejects_missing_repo_directory(tmp_path: Path) -> None:
+    from minion_triage.workflow import MinionTriageWorkflow, WorkflowOptions
+
+    options = WorkflowOptions(
+        issue_source=str(ISSUES_DIR / "issue_proration_zero_days.json"),
+        repo_root=tmp_path / "missing-repo",
+        output_dir=tmp_path / "out",
+        provider="local-replay",
+    )
+    with pytest.raises(FileNotFoundError, match="Target repository directory not found"):
+        MinionTriageWorkflow(options).run()
+
+
+def test_cli_rejects_placeholder_api_key_and_unknown_provider(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from typer.testing import CliRunner
+
+    from minion_triage.cli import app
+
+    runner = CliRunner()
+    bad_provider = runner.invoke(
+        app,
+        [
+            "run",
+            str(ISSUES_DIR / "issue_proration_zero_days.json"),
+            "--repo",
+            str(SAMPLE_REPO),
+            "--provider",
+            "unknown-xyz",
+        ],
+    )
+    assert bad_provider.exit_code == 2
+    assert "Invalid provider" in bad_provider.output
+
+    monkeypatch.setenv("GEMINI_API_KEY", "your_gemini_key_here")
+    placeholder_key = runner.invoke(
+        app,
+        [
+            "run",
+            str(ISSUES_DIR / "issue_proration_zero_days.json"),
+            "--repo",
+            str(SAMPLE_REPO),
+            "--provider",
+            "gemini",
+        ],
+    )
+    assert placeholder_key.exit_code == 2
+    assert "Missing API key" in placeholder_key.output
+

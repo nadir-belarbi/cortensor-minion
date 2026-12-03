@@ -8,6 +8,7 @@ from pathlib import Path
 from typing import Optional
 
 from dotenv import load_dotenv
+import httpx
 from openminion import (
     AgentOutputValidationError,
     ProviderError,
@@ -103,8 +104,13 @@ def run_command(
         for noisy in ("openminion", "alembic", "httpx", "httpcore"):
             logging.getLogger(noisy).setLevel(logging.WARNING)
 
-    spec = resolve_provider_spec(provider)
-    if spec.requires_key and not os.environ.get(spec.api_key_env, "").strip():
+    try:
+        spec = resolve_provider_spec(provider)
+    except ValueError as exc:
+        console.print(f"[bold red]Invalid provider:[/bold red] {exc}")
+        raise typer.Exit(code=2) from exc
+
+    if spec.requires_key and not has_real_api_key(spec.api_key_env):
         console.print(
             f"[bold red]Missing API key:[/bold red] provider [cyan]{spec.name}[/cyan] "
             f"requires environment variable [bold]{spec.api_key_env}[/bold].\n"
@@ -129,6 +135,9 @@ def run_command(
 
     try:
         report = MinionTriageWorkflow(options).run(on_stage=_on_stage)
+    except (FileNotFoundError, ValueError, httpx.HTTPError) as exc:
+        console.print(f"[bold red]Input / Repository Error:[/bold red] {exc}")
+        raise typer.Exit(code=2) from exc
     except ProviderError as exc:
         console.print(f"[bold red]OpenMinion ProviderError[/bold red] ({exc.code}): {exc.message}")
         raise typer.Exit(code=1) from exc

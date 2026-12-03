@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass, field
+import os
 from pathlib import Path
 import re
 from typing import Any, Callable
@@ -52,13 +53,14 @@ def list_repo_files(root: Path, subpath: str = "", limit: int = 80) -> list[str]
     if base.is_file():
         return [base.relative_to(root_resolved).as_posix()]
     results: list[str] = []
-    for item in sorted(base.rglob("*")):
-        if any(part in _IGNORED_DIRS for part in item.parts):
-            continue
-        if item.is_file():
+    max_items = max(1, limit)
+    for dirpath, dirnames, filenames in os.walk(base):
+        dirnames[:] = [d for d in sorted(dirnames) if d not in _IGNORED_DIRS]
+        for filename in sorted(filenames):
+            item = Path(dirpath) / filename
             results.append(item.relative_to(root_resolved).as_posix())
-            if len(results) >= max(1, limit):
-                break
+            if len(results) >= max_items:
+                return results
     return results
 
 
@@ -132,7 +134,15 @@ def read_bounded_excerpt(
     end_line: int = 80,
 ) -> dict[str, Any]:
     """Read a bounded, line-numbered excerpt from a file inside ``root``."""
-    target = resolve_confined_path(root, relative_path)
+    try:
+        target = resolve_confined_path(root, relative_path)
+    except ValueError as exc:
+        return {
+            "ok": False,
+            "path": relative_path,
+            "error": str(exc),
+            "excerpt": "",
+        }
     if not target.is_file():
         return {
             "ok": False,
@@ -189,7 +199,10 @@ def build_repo_tools(repo_root: Path, output_root: Path) -> RepoToolSuite:
     )
     def inspect_repo_tree(subpath: str = "", limit: int = 60) -> dict[str, Any]:
         """List files inside the target repository workspace (read-only)."""
-        files = list_repo_files(resolved_repo, subpath=subpath, limit=limit)
+        try:
+            files = list_repo_files(resolved_repo, subpath=subpath, limit=limit)
+        except ValueError as exc:
+            return {"ok": False, "repo_root": str(resolved_repo), "error": str(exc), "files": []}
         invocations.append(
             {
                 "tool": "inspect_repo_tree",

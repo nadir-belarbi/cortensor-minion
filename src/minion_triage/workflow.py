@@ -88,6 +88,8 @@ class MinionTriageWorkflow:
 
         spec = resolve_provider_spec(self.options.provider)
         repo_root = self.options.repo_root.expanduser().resolve()
+        if not repo_root.is_dir():
+            raise FileNotFoundError(f"Target repository directory not found: {repo_root}")
         output_dir = self.options.output_dir.expanduser().resolve()
         output_dir.mkdir(parents=True, exist_ok=True)
         runtime_root = (
@@ -259,6 +261,7 @@ class MinionTriageWorkflow:
                 classification=classification,
                 repro_plan=repro_plan,
                 stub_write_status=stub_write_status,
+                cancel_event=cancel_event,
             )
             summary_stage.duration_ms = int((time.perf_counter() - t3) * 1000)
             stages.append(summary_stage)
@@ -462,6 +465,7 @@ class MinionTriageWorkflow:
         classification: TriageClassification,
         repro_plan: ReproPlan,
         stub_write_status: str,
+        cancel_event: Event | None = None,
     ) -> tuple[str, StageTelemetry]:
         """Exercise APIRuntime.submit_turn() + RuntimeTurnHandle.stream() typed chunks."""
         chunk_kinds: dict[str, int] = {}
@@ -489,6 +493,9 @@ class MinionTriageWorkflow:
         handle = runtime.submit_turn(payload=payload)
         chunk_count = 0
         for chunk in handle.stream():
+            if cancel_event is not None and cancel_event.is_set():
+                handle.cancel()
+                break
             chunk_count += 1
             if isinstance(chunk, TurnChunk):
                 chunk_kinds[chunk.kind] = chunk_kinds.get(chunk.kind, 0) + 1

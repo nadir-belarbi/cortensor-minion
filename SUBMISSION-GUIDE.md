@@ -74,7 +74,7 @@ Hackathon #5 rules require a **1–5 minute demo video showing a real model-back
 
 ### 3.1 Push MinionTriage to Your Public GitHub Repository
 ```powershell
-cd "c:\dev\my-project\i need money\cortensor-minion"
+cd cortensor-minion
 git status
 # Verify .env and .venv are NOT tracked:
 git ls-files | Select-String "\.env$|\.venv"

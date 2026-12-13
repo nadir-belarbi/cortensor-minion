@@ -7,7 +7,7 @@ echo   MinionTriage - Cortensor Hackathon #5 (OpenMinion 0.1 Python SDK Demo)
 echo ============================================================================
 echo.
 
-if not exist ".venv\Scripts\minion-triage.exe" (
+if not exist ".venv\Scripts\python.exe -m minion_triage.cli" (
     echo [ERROR] Virtual environment not found at .venv\
     echo Run the following setup commands first:
     echo   python -m venv .venv
@@ -18,7 +18,7 @@ if not exist ".venv\Scripts\minion-triage.exe" (
 )
 
 echo [1/2] Checking OpenMinion 0.1.24 SDK ^& configured providers...
-".venv\Scripts\minion-triage.exe" doctor
+".venv\Scripts\python.exe -m minion_triage.cli" doctor
 echo.
 
 set "PROVIDER=%~1"
@@ -32,7 +32,7 @@ echo     3. Stage 3 - Handoff + WRITE_SAFE @tool + ActionPolicy (allow_once)
 echo     4. Stage 4 - APIRuntime.submit_turn() -^> TurnChunk stream + Telemetry
 echo.
 
-".venv\Scripts\minion-triage.exe" run fixtures\issues\issue_proration_zero_days.json ^
+".venv\Scripts\python.exe -m minion_triage.cli" run fixtures\issues\issue_proration_zero_days.json ^
     --repo fixtures\sample-repo ^
     --output-dir output\demo-live ^
     --timeout 240 ^

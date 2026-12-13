@@ -19,7 +19,7 @@ from rich.console import Console
 from rich.table import Table
 import typer
 
-from .renderer import print_rich_report, save_report_artifacts
+from .renderer import DEMO_MODE_BANNER, print_rich_report, save_report_artifacts
 from .runtime_config import PROVIDER_SPECS, has_real_api_key, resolve_provider_spec
 from .workflow import MinionTriageWorkflow, WorkflowOptions
 
@@ -104,11 +104,24 @@ def run_command(
         for noisy in ("openminion", "alembic", "httpx", "httpcore"):
             logging.getLogger(noisy).setLevel(logging.WARNING)
 
+    requested_auto = (provider or "").strip().lower() == "auto"
     try:
         spec = resolve_provider_spec(provider)
     except ValueError as exc:
         console.print(f"[bold red]Invalid provider:[/bold red] {exc}")
         raise typer.Exit(code=2) from exc
+
+    if requested_auto and spec.name == "local-replay":
+        console.print(
+            "[bold yellow]WARNING:[/bold yellow] No live model API key found in environment for "
+            "[cyan]--provider auto[/cyan]; falling back to [bold yellow]local-replay[/bold yellow]."
+        )
+    if spec.name == "local-replay":
+        console.print(
+            "[bold yellow]============================================================================[/bold yellow]\n"
+            f"[bold yellow]{DEMO_MODE_BANNER}[/bold yellow]\n"
+            "[bold yellow]============================================================================[/bold yellow]"
+        )
 
     if spec.requires_key and not has_real_api_key(spec.api_key_env):
         console.print(
@@ -135,9 +148,6 @@ def run_command(
 
     try:
         report = MinionTriageWorkflow(options).run(on_stage=_on_stage)
-    except (FileNotFoundError, ValueError, httpx.HTTPError) as exc:
-        console.print(f"[bold red]Input / Repository Error:[/bold red] {exc}")
-        raise typer.Exit(code=2) from exc
     except ProviderError as exc:
         console.print(f"[bold red]OpenMinion ProviderError[/bold red] ({exc.code}): {exc.message}")
         raise typer.Exit(code=1) from exc
@@ -147,6 +157,9 @@ def run_command(
     except AgentOutputValidationError as exc:
         console.print(f"[bold red]OpenMinion AgentOutputValidationError:[/bold red] {exc}")
         raise typer.Exit(code=4) from exc
+    except (FileNotFoundError, ValueError, httpx.HTTPError) as exc:
+        console.print(f"[bold red]Input / Repository Error:[/bold red] {exc}")
+        raise typer.Exit(code=2) from exc
 
     md_path = markdown_out or (output_dir / f"triage-issue-{report.issue.number}.md")
     tel_path = telemetry_out or (output_dir / f"telemetry-issue-{report.issue.number}.json")

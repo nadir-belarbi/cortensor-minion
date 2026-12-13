@@ -1,3 +1,6 @@
+> [!WARNING]
+> **DEMO MODE: local-replay canned responses (no real model inference)** — OpenMinion 0.1 runtime primitives executed against deterministic local HTTP replay fixtures.
+
 # MinionTriage Report — `acme/billing-core#418`
 
 > **ZeroDivisionError in calculate_prorated_credit when billing_period_days is 0 during same-day trial cancel**
@@ -10,7 +13,7 @@
 | Recommended Labels | `bug`, `p1`, `billing`, `verified-repro` |
 | OpenMinion Runtime | `openminion 0.1.24` |
 | Provider / Model | `local-replay` (`minion-triage-replay-v1`) |
-| Total Runtime | `6851 ms` |
+| Total Runtime | `11921 ms` |
 
 ## Executive Summary
 
@@ -42,7 +45,7 @@ triage-local-replay: Issue #418 (ZeroDivisionError in calculate_prorated_credit 
 3. Invoke calculate_prorated_credit(change) and observe unhandled ZeroDivisionError.
 4. Invoke summarize_invoice_line(change) to confirm webhook caller receives the uncaught exception.
 
-- **Actual Behavior:** calculate_prorated_credit raises ZeroDivisionError (divides by zero) at src/billing/proration.py:22 and crashes webhook handling.
+- **Actual Behavior:** calculate_prorated_credit raises ZeroDivisionError (divides by zero) at src/billing/proration.py:23 and crashes webhook handling.
 - **Expected Behavior:** calculate_prorated_credit raises a clean ValueError for billing_period_days <= 0 (or returns 0 when days_remaining == 0) instead of ZeroDivisionError.
 
 ## Minimal Test Stub (`pytest` → `tests/test_repro_issue_418_proration.py`)
@@ -71,15 +74,15 @@ def test_issue_418_zero_billing_period_raises_value_error() -> None:
 
 | Stage | OpenMinion Primitive | Session ID | Run State | Duration (ms) | Stream Events |
 | --- | --- | --- | --- | ---: | ---: |
-| `classify_and_verify` | Agent.run_stream + @tool(READ_ONLY) + forced_tools + output_type | `minion-triage-issue-418-38bca4` | `completed` | 1170 | 32 |
-| `repro_and_test_stub` | subagent() bounded context + output_type=ReproPlan | `6ee0de256d2248da93740cf700d35a1d` | `completed` | 985 | 0 |
-| `policy_gated_stub_handoff` | Handoff + WRITE_SAFE @tool + approval_callback | `minion-triage-issue-418-38bca4:handoff` | `completed` | 2338 | 0 |
-| `executive_summary_stream` | APIRuntime.submit_turn + RuntimeTurnHandle.stream(TurnChunk) | `minion-triage-issue-418-38bca4` | `completed` | 691 | 12 |
+| `classify_and_verify` | Agent.run_stream + @tool(READ_ONLY) + forced_tools + output_type | `minion-triage-issue-418-4d8caa` | `completed` | 2364 | 32 |
+| `repro_and_test_stub` | subagent() bounded context + output_type=ReproPlan | `954175a5d1cd4595a88755ade52caa30` | `completed` | 1723 | 0 |
+| `policy_gated_stub_handoff` | Handoff + WRITE_SAFE @tool + approval_callback | `minion-triage-issue-418-4d8caa:handoff` | `completed` | 4022 | 0 |
+| `executive_summary_stream` | APIRuntime.submit_turn + RuntimeTurnHandle.stream(TurnChunk) | `minion-triage-issue-418-4d8caa` | `completed` | 1402 | 12 |
 
 ### ActionPolicy Approval Audit Trail
 
-- Tool `transfer_to_stub_writer` (approval `call_f8a591cca6_0`): **allow_once** (args keys: `message`)
-- Tool `write_test_stub` (approval `call_d5214b0b68_0`): **allow_once** (args keys: `code, relative_path`)
+- Tool `transfer_to_stub_writer` (approval `call_15de21d15a_0`): **allow_once** (args keys: `message`)
+- Tool `write_test_stub` (approval `call_d833b9027c_0`): **allow_once** (args keys: `code, relative_path`)
 
 ### Building Blocks Exercised
 

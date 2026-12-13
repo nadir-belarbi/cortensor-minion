@@ -1,8 +1,9 @@
 # MinionTriage — Project Status
 
 - **Status:** Active (Cortensor Hackathon #5 submission — v0.1.0)
-- **OpenMinion SDK Verified:** `openminion==0.1.24`
-- **Test Suite:** Passing (`pytest -v` covering ingestion, workspace-confined tools, full OpenMinion 0.1 E2E workflows, and 4 upstream SDK findings)
+- **OpenMinion SDK Verified:** `openminion==0.1.24` (pinned)
+- **Provider Validation:** Validated live on Gemini via OpenMinion 0.1.24 (`examples/live-run-output.md`, `examples/live-run-telemetry.json`); Cortensor Portal profile configured but untested pending access (not penalized per Hackathon #5 rules).
+- **Test Suite:** 19 passing (`python -m pytest -v` covering 11 ingestion/workspace-confinement unit tests, 4 full OpenMinion 0.1.24 E2E workflows, and 4 upstream SDK findings)
 
 ## Current Capabilities
 - Ingests live GitHub issue URLs (via GitHub REST API) or local bug report JSON fixtures.

@@ -445,7 +445,7 @@ class LocalReplayServer:
             ),
             "actual_behavior": (
                 "calculate_prorated_credit raises ZeroDivisionError (divides by zero) at "
-                "src/billing/proration.py:22 and crashes webhook handling."
+                "src/billing/proration.py:23 and crashes webhook handling."
             ),
             "test_framework": "pytest",
             "suggested_test_path": f"tests/test_repro_issue_{self.issue.number}_proration.py",

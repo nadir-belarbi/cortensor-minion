@@ -13,6 +13,7 @@ dist/
 
 # Secrets & local environment files (NEVER commit)
 .env
+*.env
 .env.*
 !.env.example
 *.pem

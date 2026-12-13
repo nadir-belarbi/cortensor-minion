@@ -13,7 +13,7 @@
 
 - **Location:** `src/openminion/api/handoff.py:250-321` (also affects `examples/sdk/delegation.py:13-21`)
 - **Severity:** High (silent misrouting to wrong model/provider profile)
-- **Upstream Status:** Filed as `openminion/openminion` Issue `#949`; addressed in PR `#972` using direct `parent.agent_id` access (`Refs #949`).
+- **Upstream Status:** Filed as [`openminion/openminion` Issue `#949`](https://github.com/openminion/openminion/issues/949); addressed in [`PR #972`](https://github.com/openminion/openminion/pull/972) using direct `parent.agent_id` access (`Refs #949`).
 
 ### Root Cause
 `subagent(parent, ...)` accepts `instructions`, `model`, `tools`, `output_type`, `name`, `timeout_seconds`, `deadline_iso`, and `memory`, and builds the child agent via:

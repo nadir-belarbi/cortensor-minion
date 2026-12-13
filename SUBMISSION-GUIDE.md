@@ -37,7 +37,6 @@ Hackathon #5 rules require a **1–5 minute demo video showing a real model-back
    ```powershell
    .\.venv\Scripts\minion-triage.exe run fixtures\issues\issue_proration_zero_days.json --repo fixtures\sample-repo --provider cortensor-portal --model oss-20b --approve-write
    ```
-   *(If you run a local Cortensor Router node instead, use `--provider cortensor-router` and optionally `CORTENSOR_API_URL`.)*
 
 > **Security check:** `.env` is ignored by `.gitignore`. Never show your API key on screen in OBS or commit `.env` to git.
 
@@ -63,7 +62,7 @@ Hackathon #5 rules require a **1–5 minute demo video showing a real model-back
 
 - **[1:25 – 1:50] Tests & Upstream OpenMinion 0.1.24 SDK Findings**
   > *(Run `.\.venv\Scripts\pytest.exe -v` in the terminal.)*
-  > *"All 16 pytest tests pass — including full end-to-end runs through OpenMinion's real HTTP/tool/policy stack AND four minimal repro tests in `test_upstream_sdk_findings.py` proving real bugs we uncovered in OpenMinion 0.1.24: `subagent()` dropping `parent.agent_id`, `_extract_json_object()` failing when prose quotes an earlier JSON snippet, `execute_tool_spec_call()` stripping explicit `None` arguments via `exclude_none=True`, and `Handoff` not forwarding turn cancellation or approval callbacks. Each finding has a unified patch diff in `UPSTREAM-SDK-FINDINGS.md`."*
+  > *"All 19 pytest tests pass — including full end-to-end runs through OpenMinion's real HTTP/tool/policy stack AND four minimal repro tests in `test_upstream_sdk_findings.py` proving real bugs we uncovered in OpenMinion 0.1.24: `subagent()` dropping `parent.agent_id`, `_extract_json_object()` failing when prose quotes an earlier JSON snippet, `execute_tool_spec_call()` stripping explicit `None` arguments via `exclude_none=True`, and `Handoff` not forwarding turn cancellation or approval callbacks. Each finding has a unified patch diff in `UPSTREAM-SDK-FINDINGS.md`."*
 
 - **[1:50 – 2:00] Closing**
   > *"Everything is one-command reproducible from the README. Thanks to the Cortensor and OpenMinion teams!"*
@@ -78,8 +77,8 @@ cd cortensor-minion
 git status
 # Verify .env and .venv are NOT tracked:
 git ls-files | Select-String "\.env$|\.venv"
-# Create a public GitHub repo (e.g. https://github.com/<your-username>/minion-triage), then:
-git remote add origin https://github.com/<your-username>/minion-triage.git
+# Create a public GitHub repo (e.g. https://github.com/<your-username>/cortensor-minion), then:
+git remote add origin https://github.com/<your-username>/cortensor-minion.git
 git branch -M main
 git push -u origin main
 ```
@@ -96,7 +95,7 @@ Per Hackathon #5 rules (*"Report an original, reproducible bug... Wait for the t
    - Once the dedicated Hackathon #5 PR repository is confirmed (or if submitting via `cortensor/community-projects`):
      1. Fork the target submission repo.
      2. Create a branch (e.g. `dev-<your-github-handle>-minion-triage`).
-     3. Add your project folder (or submission entry linking your public `minion-triage` repo, demo video URL, `README.md`, `STATUS.md`, `RELEASE.md`, `UPSTREAM-SDK-FINDINGS.md`).
+     3. Add your project folder (or submission entry linking your public `cortensor-minion` repo, demo video URL, `README.md`, `STATUS.md`, `RELEASE.md`, `UPSTREAM-SDK-FINDINGS.md`).
      4. Open a Pull Request including:
         - Public repo URL & 1–5 min demo video link (YouTube unlisted/public or Loom)
         - Short OpenMinion 0.1 SDK workflow summary

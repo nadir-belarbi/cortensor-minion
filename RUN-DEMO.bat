@@ -32,6 +32,7 @@ echo [3/4] Running MinionTriage (Policy DRY-RUN: ActionPolicy DENIES disk write)
 ".venv\Scripts\minion-triage.exe" run fixtures\issues\issue_proration_zero_days.json ^
     --repo fixtures\sample-repo ^
     --output-dir output\demo-dry-run ^
+    --timeout 240 ^
     --provider %PROVIDER%
 if errorlevel 1 (
     echo [WARN] Run exited with error %errorlevel%.
@@ -44,6 +45,7 @@ echo [4/4] Running MinionTriage (Policy APPROVED: allow_once persists pytest stu
 ".venv\Scripts\minion-triage.exe" run fixtures\issues\issue_proration_zero_days.json ^
     --repo fixtures\sample-repo ^
     --output-dir output\demo-approved ^
+    --timeout 240 ^
     --provider %PROVIDER% ^
     --approve-write
 if errorlevel 1 (

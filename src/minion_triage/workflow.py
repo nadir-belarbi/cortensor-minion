@@ -8,7 +8,7 @@ import json
 from pathlib import Path
 from threading import Event
 import time
-from typing import Any, Callable
+from typing import Any, Callable, TypeVar
 from uuid import uuid4
 
 from openminion import (
@@ -162,15 +162,21 @@ class MinionTriageWorkflow:
                 forced_tools=["verify_file_reference"],
                 output_type=TriageClassification,
             )
-            try:
-                classify_result = classify_agent.run_stream(
+            def _run_classify_turn() -> Any:
+                stream_events_classify.clear()
+                return classify_agent.run_stream(
                     _classification_prompt(issue),
                     on_delta=stream_events_classify.append,
                     timeout_seconds=self.options.timeout_seconds,
                     cancel_event=cancel_event,
                 )
-            except (ProviderError, TurnTimeoutError, AgentOutputValidationError):
-                raise
+
+            classify_result = _call_with_rate_limit_retry(
+                _run_classify_turn,
+                stage_label="classify",
+                notify=notify,
+                cancel_event=cancel_event,
+            )
 
             classification = classify_result.output
             stages.append(
@@ -205,9 +211,14 @@ class MinionTriageWorkflow:
             if repro_child.agent_id is None and classify_agent.agent_id is not None:
                 repro_child.agent_id = classify_agent.agent_id
 
-            repro_result = repro_child.run(
-                _repro_prompt(issue, classification),
-                timeout_seconds=self.options.timeout_seconds,
+            repro_result = _call_with_rate_limit_retry(
+                lambda: repro_child.run(
+                    _repro_prompt(issue, classification),
+                    timeout_seconds=self.options.timeout_seconds,
+                    cancel_event=cancel_event,
+                ),
+                stage_label="repro",
+                notify=notify,
                 cancel_event=cancel_event,
             )
             repro_plan = repro_result.output
@@ -244,6 +255,7 @@ class MinionTriageWorkflow:
                 tools_suite=tools_suite,
                 repro_plan=repro_plan,
                 approvals=approvals,
+                notify=notify,
                 cancel_event=cancel_event,
             )
             handoff_stage.duration_ms = int((time.perf_counter() - t2) * 1000)
@@ -253,14 +265,19 @@ class MinionTriageWorkflow:
             # Stage 4: Typed Iterator Streaming via APIRuntime.submit_turn() on shared session
             notify("summary", "Streaming Executive Summary via APIRuntime.submit_turn() (TurnChunk iterator)")
             t3 = time.perf_counter()
-            executive_summary, summary_stage = self._run_submitted_summary_turn(
-                runtime=runtime,
-                agent_id=spec.agent_id,
-                session_id=session_id,
-                issue=issue,
-                classification=classification,
-                repro_plan=repro_plan,
-                stub_write_status=stub_write_status,
+            executive_summary, summary_stage = _call_with_rate_limit_retry(
+                lambda: self._run_submitted_summary_turn(
+                    runtime=runtime,
+                    agent_id=spec.agent_id,
+                    session_id=session_id,
+                    issue=issue,
+                    classification=classification,
+                    repro_plan=repro_plan,
+                    stub_write_status=stub_write_status,
+                    cancel_event=cancel_event,
+                ),
+                stage_label="summary",
+                notify=notify,
                 cancel_event=cancel_event,
             )
             summary_stage.duration_ms = int((time.perf_counter() - t3) * 1000)
@@ -313,6 +330,7 @@ class MinionTriageWorkflow:
         tools_suite: RepoToolSuite,
         repro_plan: ReproPlan,
         approvals: list[ApprovalRecord],
+        notify: Callable[[str, str], None],
         cancel_event: Event | None,
     ) -> tuple[str, StageTelemetry]:
         """Exercise Handoff + WRITE_SAFE @tool through OpenMinion's ActionPolicy.
@@ -392,7 +410,18 @@ class MinionTriageWorkflow:
                 kwargs.setdefault("timeout_seconds", self.options.timeout_seconds)
                 if cancel_event is not None:
                     kwargs.setdefault("cancel_event", cancel_event)
-                return original_target_run(message, **kwargs)
+
+                def _run_stub_writer_attempt() -> Any:
+                    nonlocal consumed_write
+                    consumed_write = False
+                    return original_target_run(message, **kwargs)
+
+                return _call_with_rate_limit_retry(
+                    _run_stub_writer_attempt,
+                    stage_label="stub_writer",
+                    notify=notify,
+                    cancel_event=cancel_event,
+                )
 
             stub_writer.run = _target_run_with_policy  # type: ignore[method-assign]
 
@@ -420,10 +449,21 @@ class MinionTriageWorkflow:
                 "Write this minimal reproduction test stub:\n"
                 f"```{repro_plan.test_framework}\n{repro_plan.test_stub_code}\n```"
             )
-            handoff_result = coordinator.run(
-                stub_prompt,
-                approval_callback=handoff_approval_callback,
-                timeout_seconds=self.options.timeout_seconds,
+            def _run_coordinator_turn() -> Any:
+                nonlocal consumed_handoff
+                if not tools_suite.written_files:
+                    consumed_handoff = False
+                return coordinator.run(
+                    stub_prompt,
+                    approval_callback=handoff_approval_callback,
+                    timeout_seconds=self.options.timeout_seconds,
+                    cancel_event=cancel_event,
+                )
+
+            handoff_result = _call_with_rate_limit_retry(
+                _run_coordinator_turn,
+                stage_label="handoff",
+                notify=notify,
                 cancel_event=cancel_event,
             )
         finally:
@@ -544,7 +584,8 @@ def _classification_instructions() -> str:
         '"verified_files": [{"path": "...", "exists": true, "line_count": 10, '
         '"matched_symbols": ["fn@L10"], "status": "verified|stale_or_missing|outside_workspace", '
         '"notes": "..."}], "recommended_labels": ["bug"]}\n'
-        "Do NOT wrap the JSON in extra prose containing braces."
+        "Do NOT wrap the JSON in markdown fences or extra prose containing braces; "
+        "use strict double-quoted JSON only."
     )
 
 
@@ -554,7 +595,21 @@ def _classification_prompt(issue: IssuePayload) -> str:
         f"Author: {issue.author} | Labels: {', '.join(issue.labels) or 'none'}\n"
         f"Candidate files extracted: {json.dumps(issue.candidate_files)}\n"
         f"Candidate symbols extracted: {json.dumps(issue.candidate_symbols)}\n\n"
-        f"Issue Body:\n{issue.body}"
+        f"Issue Body:\n{issue.body}\n\n"
+        "IMPORTANT OUTPUT FORMAT: After verifying every referenced file with "
+        "verify_file_reference and reading the primary file with read_code_excerpt, "
+        "your final reply MUST be ONLY a single valid RFC 8259 JSON object (no prose "
+        "before or after, no markdown fences) with these exact keys:\n"
+        '{"severity": "P0-Critical" | "P1-High" | "P2-Medium" | "P3-Low", '
+        '"priority_rationale": "<string>", '
+        '"root_cause_area": "<string>", '
+        '"suspected_root_cause": "<string>", '
+        '"confidence": <float between 0.0 and 1.0>, '
+        '"verified_files": [{"path": "<string>", "exists": <bool>, "line_count": <int>, '
+        '"matched_symbols": ["<symbol@Lline>"], '
+        '"status": "verified" | "stale_or_missing" | "outside_workspace", '
+        '"notes": "<string>"}], '
+        '"recommended_labels": ["<string>"]}'
     )
 
 
@@ -570,7 +625,8 @@ def _repro_instructions() -> str:
         '"suggested_test_path": "tests/test_repro_....py", '
         '"test_stub_code": "..."}\n'
         "Choose 'vitest' for .ts/.tsx/.js files and 'pytest' for .py files. "
-        "Do NOT wrap the JSON in extra prose containing braces."
+        "Do NOT wrap the JSON in markdown fences or extra prose containing braces; "
+        "use strict double-quoted JSON only."
     )
 
 
@@ -581,7 +637,16 @@ def _repro_prompt(issue: IssuePayload, classification: TriageClassification) -> 
         f"Classified severity: {classification.severity}\n"
         f"Root cause area: {classification.root_cause_area}\n"
         f"Suspected root cause: {classification.suspected_root_cause}\n"
-        f"Verified files: {json.dumps([f.model_dump() for f in classification.verified_files])}"
+        f"Verified files: {json.dumps([f.model_dump() for f in classification.verified_files])}\n\n"
+        "IMPORTANT OUTPUT FORMAT: Your final reply MUST be ONLY a single valid RFC 8259 "
+        "JSON object (no prose before or after, no markdown fences) with these exact keys:\n"
+        '{"environment_prerequisites": ["<string>"], '
+        '"reproduction_steps": ["<string>"], '
+        '"expected_behavior": "<string>", '
+        '"actual_behavior": "<string>", '
+        '"test_framework": "pytest" | "vitest", '
+        '"suggested_test_path": "<relative test path (.py for pytest, .test.ts for vitest)>", '
+        '"test_stub_code": "<string>"}'
     )
 
 
@@ -611,3 +676,45 @@ def _portable_path(path: Path) -> str:
 def _safe_metadata(metadata: dict[str, Any]) -> dict[str, Any]:
     keep = ("request_id", "thread_id", "respond_kind", "provider", "model", "turn_id")
     return {k: metadata[k] for k in keep if k in metadata}
+
+
+_T = TypeVar("_T")
+
+
+def _call_with_rate_limit_retry(
+    fn: Callable[[], _T],
+    *,
+    stage_label: str,
+    notify: Callable[[str, str], None],
+    cancel_event: Event | None = None,
+    delays_seconds: tuple[float, ...] = (32.0, 48.0),
+) -> _T:
+    """Retry an OpenMinion turn on transient HTTP 429 RATE_LIMITED or single JSON formatting glitch."""
+    retried_validation = False
+    attempt = 0
+    while True:
+        try:
+            return fn()
+        except AgentOutputValidationError:
+            if retried_validation:
+                raise
+            retried_validation = True
+            notify(
+                "retry",
+                f"Provider output failed strict JSON validation during {stage_label}; retrying once...",
+            )
+        except ProviderError as exc:
+            if exc.code != "RATE_LIMITED" or attempt >= len(delays_seconds):
+                raise
+            delay = delays_seconds[attempt]
+            attempt += 1
+            notify(
+                "rate-limit",
+                f"Provider returned HTTP 429 (RATE_LIMITED) during {stage_label} "
+                f"(retry {attempt}/{len(delays_seconds)} after {int(delay)}s RPM cooldown)...",
+            )
+            if cancel_event is not None:
+                if cancel_event.wait(timeout=delay):
+                    raise
+            else:
+                time.sleep(delay)

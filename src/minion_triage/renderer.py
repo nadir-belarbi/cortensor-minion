@@ -12,6 +12,8 @@ from rich.table import Table
 
 from .models import TriageReport
 
+DEMO_MODE_BANNER = "DEMO MODE: local-replay canned responses (no real model inference)"
+
 
 def render_markdown_report(report: TriageReport) -> str:
     """Render a judge-ready, human-readable Markdown triage report."""
@@ -20,35 +22,47 @@ def render_markdown_report(report: TriageReport) -> str:
     repro = report.repro_plan
     tel = report.telemetry
 
-    lines: list[str] = [
-        f"# MinionTriage Report — `{issue.repo}#{issue.number}`",
-        "",
-        f"> **{issue.title}**",
-        "",
-        "| Field | Value |",
-        "| --- | --- |",
-        f"| Source | `{issue.source}` ({issue.url or 'local'}) |",
-        f"| Severity | **{cls.severity}** (confidence: `{cls.confidence:.2f}`) |",
-        f"| Root-Cause Area | `{cls.root_cause_area}` |",
-        f"| Recommended Labels | {', '.join(f'`{lbl}`' for lbl in cls.recommended_labels) or 'none'} |",
-        f"| OpenMinion Runtime | `openminion {tel.openminion_version}` |",
-        f"| Provider / Model | `{tel.provider}` (`{tel.model}`) |",
-        f"| Total Runtime | `{tel.total_duration_ms} ms` |",
-        "",
-        "## Executive Summary",
-        "",
-        report.executive_summary,
-        "",
-        "## Root-Cause Classification",
-        "",
-        f"- **Priority Rationale:** {cls.priority_rationale}",
-        f"- **Suspected Root Cause:** {cls.suspected_root_cause}",
-        "",
-        "## Target Repository File Verification",
-        "",
-        "| Referenced Path | Status | Lines | Matched Symbols | Notes |",
-        "| --- | --- | ---: | --- | --- |",
-    ]
+    lines: list[str] = []
+    if tel.provider == "local-replay":
+        lines.extend(
+            [
+                "> [!WARNING]",
+                f"> **{DEMO_MODE_BANNER}** — OpenMinion 0.1 runtime primitives executed against deterministic local HTTP replay fixtures.",
+                "",
+            ]
+        )
+
+    lines.extend(
+        [
+            f"# MinionTriage Report — `{issue.repo}#{issue.number}`",
+            "",
+            f"> **{issue.title}**",
+            "",
+            "| Field | Value |",
+            "| --- | --- |",
+            f"| Source | `{issue.source}` ({issue.url or 'local'}) |",
+            f"| Severity | **{cls.severity}** (confidence: `{cls.confidence:.2f}`) |",
+            f"| Root-Cause Area | `{cls.root_cause_area}` |",
+            f"| Recommended Labels | {', '.join(f'`{lbl}`' for lbl in cls.recommended_labels) or 'none'} |",
+            f"| OpenMinion Runtime | `openminion {tel.openminion_version}` |",
+            f"| Provider / Model | `{tel.provider}` (`{tel.model}`) |",
+            f"| Total Runtime | `{tel.total_duration_ms} ms` |",
+            "",
+            "## Executive Summary",
+            "",
+            report.executive_summary,
+            "",
+            "## Root-Cause Classification",
+            "",
+            f"- **Priority Rationale:** {cls.priority_rationale}",
+            f"- **Suspected Root Cause:** {cls.suspected_root_cause}",
+            "",
+            "## Target Repository File Verification",
+            "",
+            "| Referenced Path | Status | Lines | Matched Symbols | Notes |",
+            "| --- | --- | ---: | --- | --- |",
+        ]
+    )
     for item in cls.verified_files:
         symbols = ", ".join(f"`{s}`" for s in item.matched_symbols) or "—"
         lines.append(
@@ -149,6 +163,14 @@ def print_rich_report(report: TriageReport, console: Console | None = None) -> N
     cls = report.classification
     repro = report.repro_plan
     tel = report.telemetry
+
+    if tel.provider == "local-replay":
+        out.print(
+            Panel(
+                f"[bold yellow]{DEMO_MODE_BANNER}[/bold yellow]",
+                border_style="yellow",
+            )
+        )
 
     out.print(
         Panel.fit(

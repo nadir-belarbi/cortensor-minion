@@ -91,6 +91,7 @@ def test_e2e_python_issue_approved_write_persists_pytest_stub(tmp_path: Path) ->
         telemetry_path=out_dir / "telemetry.json",
     )
     md_text = md_path.read_text(encoding="utf-8")
+    assert md_text.startswith("> [!WARNING]\n> **DEMO MODE: local-replay canned responses (no real model inference)**")
     assert "# MinionTriage Report" in md_text
     assert "OpenMinion 0.1 Execution Telemetry" in md_text
     assert tel_path.is_file()

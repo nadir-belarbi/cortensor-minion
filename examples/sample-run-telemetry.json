@@ -6,7 +6,7 @@
   "model": "minion-triage-replay-v1",
   "repo_root": "fixtures/sample-repo",
   "issue_ref": "https://github.com/acme/billing-core/issues/418",
-  "total_duration_ms": 6851,
+  "total_duration_ms": 11921,
   "building_blocks_exercised": [
     "APIRuntime.from_config_path (isolated home/data roots)",
     "Diagnostics (runtime_posture + tool_inventory_report)",
@@ -62,7 +62,7 @@
   "approvals": [
     {
       "tool_name": "transfer_to_stub_writer",
-      "approval_id": "call_f8a591cca6_0",
+      "approval_id": "call_15de21d15a_0",
       "decision": "allow_once",
       "args_keys": [
         "message"
@@ -70,7 +70,7 @@
     },
     {
       "tool_name": "write_test_stub",
-      "approval_id": "call_d5214b0b68_0",
+      "approval_id": "call_d833b9027c_0",
       "decision": "allow_once",
       "args_keys": [
         "code",
@@ -82,11 +82,11 @@
     {
       "stage": "classify_and_verify",
       "openminion_primitive": "Agent.run_stream + @tool(READ_ONLY) + forced_tools + output_type",
-      "session_id": "minion-triage-issue-418-38bca4",
-      "thread_id": "minion-triage-issue-418-38bca4:61127a9a57a74b4694d067de4651027c",
-      "run_id": "48b94009cb01417d8b8c13d865032f8e",
+      "session_id": "minion-triage-issue-418-4d8caa",
+      "thread_id": "minion-triage-issue-418-4d8caa:f6977c943a974c9d9c0afda3be5b71aa",
+      "run_id": "2839776e5b3a40e2a9d05718a6a967e3",
       "run_state": "completed",
-      "duration_ms": 1170,
+      "duration_ms": 2364,
       "stream_events": 32,
       "stats": {
         "input_tokens": 2410,
@@ -95,11 +95,11 @@
         "llm_calls": 8,
         "tool_calls": 2,
         "tool_errors": 0,
-        "duration_ms": 888
+        "duration_ms": 1687
       },
       "metadata": {
-        "request_id": "6e8cb33dc2ea43c1bf7837868e782a62",
-        "thread_id": "minion-triage-issue-418-38bca4:61127a9a57a74b4694d067de4651027c",
+        "request_id": "de430c6418a749f6bf8b81803d1d4f14",
+        "thread_id": "minion-triage-issue-418-4d8caa:f6977c943a974c9d9c0afda3be5b71aa",
         "respond_kind": "assistant",
         "provider": "openai",
         "model": "brain-orchestrator"
@@ -108,11 +108,11 @@
     {
       "stage": "repro_and_test_stub",
       "openminion_primitive": "subagent() bounded context + output_type=ReproPlan",
-      "session_id": "6ee0de256d2248da93740cf700d35a1d",
-      "thread_id": "6ee0de256d2248da93740cf700d35a1d:6c7143277795400e8cf4f6fbcb485433",
-      "run_id": "abb88bca724c412db37ee634aec7eb88",
+      "session_id": "954175a5d1cd4595a88755ade52caa30",
+      "thread_id": "954175a5d1cd4595a88755ade52caa30:cd10c43795e54ff783006bcc65afdfcb",
+      "run_id": "1283b62cd3fb4f059722fb8c8f6416ab",
       "run_state": "completed",
-      "duration_ms": 985,
+      "duration_ms": 1723,
       "stream_events": 0,
       "stats": {
         "input_tokens": 2410,
@@ -121,11 +121,11 @@
         "llm_calls": 8,
         "tool_calls": 1,
         "tool_errors": 0,
-        "duration_ms": 785
+        "duration_ms": 1383
       },
       "metadata": {
-        "request_id": "32157c7dcafe487a88fa1a0a8148293f",
-        "thread_id": "6ee0de256d2248da93740cf700d35a1d:6c7143277795400e8cf4f6fbcb485433",
+        "request_id": "60e8261066434b7dbb30e88b5e5c2377",
+        "thread_id": "954175a5d1cd4595a88755ade52caa30:cd10c43795e54ff783006bcc65afdfcb",
         "respond_kind": "assistant",
         "provider": "openai",
         "model": "brain-orchestrator"
@@ -134,11 +134,11 @@
     {
       "stage": "policy_gated_stub_handoff",
       "openminion_primitive": "Handoff + WRITE_SAFE @tool + approval_callback",
-      "session_id": "minion-triage-issue-418-38bca4:handoff",
-      "thread_id": "minion-triage-issue-418-38bca4:handoff:20742c6992c2462cabe7597e3a5b46d2",
-      "run_id": "3ca58620dc144b59ba1bf945f8009182",
+      "session_id": "minion-triage-issue-418-4d8caa:handoff",
+      "thread_id": "minion-triage-issue-418-4d8caa:handoff:91fa5b8fe8f548a4ae609883124fead6",
+      "run_id": "0ba2792530fe4649b0ce53ac605f863c",
       "run_state": "completed",
-      "duration_ms": 2338,
+      "duration_ms": 4022,
       "stream_events": 0,
       "stats": {
         "input_tokens": 2410,
@@ -147,11 +147,11 @@
         "llm_calls": 8,
         "tool_calls": 1,
         "tool_errors": 0,
-        "duration_ms": 1769
+        "duration_ms": 3052
       },
       "metadata": {
-        "request_id": "4f1b18f95b62414fb59b0cc5f5011629",
-        "thread_id": "minion-triage-issue-418-38bca4:handoff:20742c6992c2462cabe7597e3a5b46d2",
+        "request_id": "75ffd1459a8441ae9e27b631b1435850",
+        "thread_id": "minion-triage-issue-418-4d8caa:handoff:91fa5b8fe8f548a4ae609883124fead6",
         "respond_kind": "assistant",
         "provider": "openai",
         "model": "brain-orchestrator"
@@ -160,11 +160,11 @@
     {
       "stage": "executive_summary_stream",
       "openminion_primitive": "APIRuntime.submit_turn + RuntimeTurnHandle.stream(TurnChunk)",
-      "session_id": "minion-triage-issue-418-38bca4",
-      "thread_id": "minion-triage-issue-418-38bca4:12bd7e0478df4798a9c1edde949c3cee",
-      "run_id": "35b136a8226c4ecfba7a9f387a2a748b",
+      "session_id": "minion-triage-issue-418-4d8caa",
+      "thread_id": "minion-triage-issue-418-4d8caa:dd32fcea362641a4a4e6881350931b65",
+      "run_id": "f23defc16c764f1c8ff584373b864447",
       "run_state": "completed",
-      "duration_ms": 691,
+      "duration_ms": 1402,
       "stream_events": 12,
       "stats": {
         "input_tokens": 1240,
@@ -173,7 +173,7 @@
         "llm_calls": 4,
         "tool_calls": 0,
         "tool_errors": 0,
-        "duration_ms": 509,
+        "duration_ms": 947,
         "tokens_in": 0,
         "tokens_out": 0,
         "queue_wait_ms": 0
@@ -183,9 +183,9 @@
           "status": 11,
           "final_text": 1
         },
-        "trace_id": "c5cdd6935b0747879f7bd2a70c21cfd6",
-        "request_id": "c5cdd6935b0747879f7bd2a70c21cfd6",
-        "thread_id": "minion-triage-issue-418-38bca4:12bd7e0478df4798a9c1edde949c3cee",
+        "trace_id": "683a47313c714ef796c13568d6120d50",
+        "request_id": "683a47313c714ef796c13568d6120d50",
+        "thread_id": "minion-triage-issue-418-4d8caa:dd32fcea362641a4a4e6881350931b65",
         "respond_kind": "assistant",
         "provider": "openai",
         "model": "brain-orchestrator"

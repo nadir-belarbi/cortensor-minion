@@ -17,48 +17,36 @@ if not exist ".venv\Scripts\minion-triage.exe" (
     exit /b 1
 )
 
-echo [1/4] Checking OpenMinion 0.1 SDK ^& configured providers...
+echo [1/2] Checking OpenMinion 0.1.24 SDK ^& configured providers...
 ".venv\Scripts\minion-triage.exe" doctor
 echo.
 
-echo [2/4] Listing bundled real-world bug report fixtures...
-".venv\Scripts\minion-triage.exe" list-fixtures
+set "PROVIDER=%~1"
+if "%PROVIDER%"=="" set "PROVIDER=gemini"
+
+echo [2/2] Running LIVE MinionTriage on provider=%PROVIDER% (--approve-write)...
+echo   Workflow Stages:
+echo     1. Stage 1 - Agent.run_stream() + READ_ONLY @tool + forced_tools
+echo     2. Stage 2 - Bounded subagent() -^> ReproPlan
+echo     3. Stage 3 - Handoff + WRITE_SAFE @tool + ActionPolicy (allow_once)
+echo     4. Stage 4 - APIRuntime.submit_turn() -^> TurnChunk stream + Telemetry
 echo.
 
-set PROVIDER=%~1
-if "%PROVIDER%"=="" set PROVIDER=auto
-
-echo [3/4] Running MinionTriage (Policy DRY-RUN: ActionPolicy DENIES disk write)...
 ".venv\Scripts\minion-triage.exe" run fixtures\issues\issue_proration_zero_days.json ^
     --repo fixtures\sample-repo ^
-    --output-dir output\demo-dry-run ^
-    --timeout 240 ^
-    --provider %PROVIDER%
-if errorlevel 1 (
-    echo [WARN] Run exited with error %errorlevel%.
-    pause
-    exit /b %errorlevel%
-)
-echo.
-
-echo [4/4] Running MinionTriage (Policy APPROVED: allow_once persists pytest stub)...
-".venv\Scripts\minion-triage.exe" run fixtures\issues\issue_proration_zero_days.json ^
-    --repo fixtures\sample-repo ^
-    --output-dir output\demo-approved ^
+    --output-dir output\demo-live ^
     --timeout 240 ^
     --provider %PROVIDER% ^
     --approve-write
 if errorlevel 1 (
-    echo [WARN] Approved run exited with error %errorlevel%.
-    pause
+    echo [WARN] Live run exited with error %errorlevel%.
     exit /b %errorlevel%
 )
 
 echo.
 echo ============================================================================
-echo   Demo complete! Inspect artifacts in:
-echo     output\demo-approved\triage-issue-418.md
-echo     output\demo-approved\telemetry-issue-418.json
-echo     output\demo-approved\tests\test_repro_issue_418_proration.py
+echo   Live Gemini Demo Complete! Output files saved to:
+echo     output\demo-live\triage-issue-418.md
+echo     output\demo-live\telemetry-issue-418.json
+echo     output\demo-live\tests\test_repro_issue_418_proration.py
 echo ============================================================================
-pause

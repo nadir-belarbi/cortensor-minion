@@ -6,6 +6,10 @@
 ![Python](https://img.shields.io/badge/Python-3.11%2B-3776AB)
 ![License](https://img.shields.io/badge/License-MIT-green)
 
+## Demo Video
+
+- **Live Model Demo (1–5 min, real Gemini run on OpenMinion 0.1.24):** `<INSERT_DEMO_VIDEO_URL>`
+
 ---
 
 ## Why MinionTriage?
@@ -82,6 +86,9 @@ Run against a bundled bug fixture or any live public GitHub issue URL:
 # Google Gemini (free tier via OpenAI-compatible preset)
 .\.venv\Scripts\minion-triage.exe run fixtures\issues\issue_proration_zero_days.json --repo fixtures\sample-repo --provider gemini --approve-write
 
+# Windows 1-click live Gemini demo runner (runs doctor + live --provider gemini --approve-write)
+.\RUN-DEMO.bat
+
 # OpenRouter
 .\.venv\Scripts\minion-triage.exe run fixtures\issues\issue_cart_coupon_stack.json --repo fixtures\sample-repo --provider openrouter --approve-write
 
@@ -98,9 +105,6 @@ Run against a bundled bug fixture or any live public GitHub issue URL:
 
 # Approved run: approval_callback returns allow_once and persists the pytest stub
 .\.venv\Scripts\minion-triage.exe run fixtures\issues\issue_proration_zero_days.json --repo fixtures\sample-repo --provider local-replay --approve-write
-
-# Windows 1-click OBS demo runner
-.\RUN-DEMO.bat
 ```
 
 ### 5. Run the Full Test Suite (19 Tests)

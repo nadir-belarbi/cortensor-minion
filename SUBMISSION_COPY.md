@@ -1,6 +1,6 @@
 # Cortensor Hackathon #5 — Ready-to-Paste Submission Copy
 
-> Replace `<INSERT_DEMO_VIDEO_URL>` (and `<INSERT_SUBMISSION_PR_URL>` on DoraHacks) after uploading your 1–5 minute live-model OBS terminal recording.
+> All links verified and live for Cortensor Hackathon #5 submission.
 
 ---
 
@@ -14,7 +14,7 @@ Repeatable 4-stage engineering triage agent built natively on the OpenMinion `0.
 ### Links
 - **Public GitHub Repository:** https://github.com/nadir-belarbi/cortensor-minion
 - **Live Model Demo Video (1–5 min):** https://youtu.be/J4duOZeUgxs
-- **Hackathon #5 Submission PR:** `<INSERT_SUBMISSION_PR_URL>`
+- **Hackathon #5 Submission PR:** https://github.com/cortensor/community-projects/pull/194
 - **Saved Real Live Gemini Run Artifacts:**
   - Markdown Triage Report: [`examples/live-run-output.md`](https://github.com/nadir-belarbi/cortensor-minion/blob/main/examples/live-run-output.md)
   - OpenMinion 0.1.24 JSON Telemetry: [`examples/live-run-telemetry.json`](https://github.com/nadir-belarbi/cortensor-minion/blob/main/examples/live-run-telemetry.json)

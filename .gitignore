@@ -29,5 +29,6 @@ dist/
 # Generated run outputs (keep tracked examples/)
 output/
 tmp/
+demo-build/
 .DS_Store
 Thumbs.db

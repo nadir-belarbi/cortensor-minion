@@ -8,7 +8,7 @@
 
 ## Demo Video
 
-- **Live Model Demo (1–5 min, real Gemini run on OpenMinion 0.1.24):** `<INSERT_DEMO_VIDEO_URL>`
+- **Live Model Demo (1–5 min, real Gemini run on OpenMinion 0.1.24):** https://youtu.be/J4duOZeUgxs
 
 ---
 

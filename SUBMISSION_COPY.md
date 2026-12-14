@@ -13,7 +13,7 @@ Repeatable 4-stage engineering triage agent built natively on the OpenMinion `0.
 
 ### Links
 - **Public GitHub Repository:** https://github.com/nadir-belarbi/cortensor-minion
-- **Live Model Demo Video (1–5 min):** `<INSERT_DEMO_VIDEO_URL>`
+- **Live Model Demo Video (1–5 min):** https://youtu.be/J4duOZeUgxs
 - **Hackathon #5 Submission PR:** `<INSERT_SUBMISSION_PR_URL>`
 - **Saved Real Live Gemini Run Artifacts:**
   - Markdown Triage Report: [`examples/live-run-output.md`](https://github.com/nadir-belarbi/cortensor-minion/blob/main/examples/live-run-output.md)
@@ -83,7 +83,7 @@ copy .env.example .env  # set GEMINI_API_KEY (or CORTENSOR_API_KEY)
 ### Project Overview
 - **Project Name:** MinionTriage
 - **Public Repository:** https://github.com/nadir-belarbi/cortensor-minion
-- **Demo Video (1–5 min, real model run):** `<INSERT_DEMO_VIDEO_URL>`
+- **Demo Video (1–5 min, real model run):** https://youtu.be/J4duOZeUgxs
 - **OpenMinion Version Pinned & Tested:** `openminion==0.1.24` (Python 3.12 / Windows 11)
 - **License:** MIT ([`LICENSE`](https://github.com/nadir-belarbi/cortensor-minion/blob/main/LICENSE))
 - **Provider Validation Status:** Validated live on Gemini via OpenMinion 0.1.24 ([`examples/live-run-output.md`](https://github.com/nadir-belarbi/cortensor-minion/blob/main/examples/live-run-output.md), [`examples/live-run-telemetry.json`](https://github.com/nadir-belarbi/cortensor-minion/blob/main/examples/live-run-telemetry.json)); Cortensor Portal profile configured (`https://api.cortensor.app/v1`, `oss-20b`, 480s timeout) but untested pending access (not penalized per Hackathon #5 rules). Offline replay artifacts (`examples/sample-run-*`) are explicitly labeled **Demo Mode Replay**.
